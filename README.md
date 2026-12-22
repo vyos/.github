@@ -34,7 +34,7 @@ jobs:
 | [`trigger-rebuild-repo-package.yml`](.github/workflows/trigger-rebuild-repo-package.yml) | Triggers a package build | `branch` (required), `package_name` (required), `REF` (`main`) |
 | [`trigger-and-wait-rebuild-repo-package.yml`](.github/workflows/trigger-and-wait-rebuild-repo-package.yml) | Triggers a package build and waits for the result | same as above |
 
-Both `trigger-*` workflows require the secrets `REMOTE_OWNER`, `REMOTE_REUSE_REPO`, `GPG_KEY_ID`, and `PAT`. `lts-name-check-reusable.yml` and `pr-mirror-repo-sync.yml` use the `get-token` action and need `secrets.APP_PRIVATE_KEY` and `vars.APP_CLIENT_ID`; `pr-mirror-repo-sync.yml` also needs `vars.REMOTE_OWNER`.
+Both `trigger-*` workflows build only when the calling event is a merged pull request or `workflow_dispatch`; on any other event the job is skipped. They require the secrets `REMOTE_OWNER`, `REMOTE_REUSE_REPO`, `GPG_KEY_ID`, and `PAT`. `lts-name-check-reusable.yml` and `pr-mirror-repo-sync.yml` use the `get-token` action and need `secrets.APP_PRIVATE_KEY` and `vars.APP_CLIENT_ID`; `pr-mirror-repo-sync.yml` also needs `vars.REMOTE_OWNER`.
 
 Setting a secret in the consumer repository is not enough; the calling job must pass it. The `trigger-*` workflows declare their secrets, so pass them by name:
 
@@ -43,6 +43,7 @@ jobs:
   rebuild:
     uses: vyos/.github/.github/workflows/trigger-rebuild-repo-package.yml@production
     with:
+      # Empty on workflow_dispatch; pass a branch explicitly there.
       branch: ${{ github.event.pull_request.base.ref }}
       package_name: my-package
     secrets:
@@ -105,4 +106,4 @@ Some changes need more than the branch reference:
 
 - `check-pr-merge-conflict.yml`: also set `action-ref: <branch>`. Otherwise it runs the `production` copy of `scripts/check-pr-conflicts.py`.
 - `pr-mirror-repo-sync.yml`: the repository named by `CONSUMERS_REPO` in the workflow must have a branch with the same name, and `mirror/consumers.yaml` on it must list the calling repository. A missing branch fails the run. The run succeeds with the mirror skipped if the repository is not listed, the base branch is not in its `sync_branches`, or `vars.MIRROR_ENABLED` is `false`.
-- `get-token` changes: `lts-name-check-reusable.yml` and `pr-mirror-repo-sync.yml` call `get-token@production`. Point those references at your branch while testing and restore them before merging, or run `get-token-smoke-test.yml` from your branch.
+- `get-token` changes: `lts-name-check-reusable.yml` and `pr-mirror-repo-sync.yml` call `get-token@production`. Point those references at your branch while testing and restore them before merging, or run `get-token-smoke-test.yml` from your branch. The smoke test only checks that a default token is issued; it does not cover `repositories` or `permissions`.
