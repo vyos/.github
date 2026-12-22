@@ -101,7 +101,8 @@ These are not called with `uses:`.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md). To test a workflow change before merging, call it from a consumer repository at your branch: `uses: vyos/.github/.github/workflows/<name>.yml@<branch>`.
 
-Two workflows need more than the branch reference:
+Some changes need more than the branch reference:
 
 - `check-pr-merge-conflict.yml`: also set `action-ref: <branch>`. Otherwise it runs the `production` copy of `scripts/check-pr-conflicts.py`.
-- `pr-mirror-repo-sync.yml`: the repository named by `CONSUMERS_REPO` in the workflow must have a branch with the same name, and `mirror/consumers.yaml` on it must list the calling repository. A missing branch fails the run; an unlisted repository succeeds with the mirror skipped.
+- `pr-mirror-repo-sync.yml`: the repository named by `CONSUMERS_REPO` in the workflow must have a branch with the same name, and `mirror/consumers.yaml` on it must list the calling repository. A missing branch fails the run. The run succeeds with the mirror skipped if the repository is not listed, the base branch is not in its `sync_branches`, or `vars.MIRROR_ENABLED` is `false`.
+- `get-token` changes: `lts-name-check-reusable.yml` and `pr-mirror-repo-sync.yml` call `get-token@production`. Point those references at your branch while testing and restore them before merging, or run `get-token-smoke-test.yml` from your branch.
