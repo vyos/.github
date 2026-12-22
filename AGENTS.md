@@ -37,7 +37,7 @@ python scripts/transclude-template <file.xml>
 
 ## Cross-repo context
 
-This repo is the canonical workflow library for both orgs. Consumers reference workflows as `uses: vyos/.github/.github/workflows/<name>.yml@production` with no version pin. The mirror pipeline (`pr-mirror-repo-sync.yml`) runs only for repos listed in the central consumer list (`mirror/consumers.yaml` in `VyOS-Networks/.github`); the `MIRROR_ENABLED` variable is its kill-switch. `vyos/vyos-cla-signatures` provides the CLA reusable. `vyos-documentation` carries its own `lint-doc.yml` and `scripts/doc-linter.py`; they no longer live here.
+This repo is the canonical workflow library for both orgs. Consumers reference workflows as `uses: vyos/.github/.github/workflows/<name>.yml@production` with no version pin. The mirror pipeline (`pr-mirror-repo-sync.yml`) runs only for repos listed in the central consumer list (`mirror/consumers.yaml` in the repo set by `CONSUMERS_REPO` in the workflow); the `MIRROR_ENABLED` variable is its kill-switch. `vyos/vyos-cla-signatures` provides the CLA reusable. `vyos-documentation` carries its own `lint-doc.yml` and `scripts/doc-linter.py`; they no longer live here.
 
 ## Conventions
 

@@ -36,6 +36,31 @@ jobs:
 
 Both `trigger-*` workflows require the secrets `REMOTE_OWNER`, `REMOTE_REUSE_REPO`, `GPG_KEY_ID`, and `PAT`. `lts-name-check-reusable.yml` and `pr-mirror-repo-sync.yml` use the `get-token` action and need `secrets.APP_PRIVATE_KEY` and `vars.APP_CLIENT_ID`; `pr-mirror-repo-sync.yml` also needs `vars.REMOTE_OWNER`.
 
+Setting a secret in the consumer repository is not enough; the calling job must pass it. The `trigger-*` workflows declare their secrets, so pass them by name:
+
+```yaml
+jobs:
+  rebuild:
+    uses: vyos/.github/.github/workflows/trigger-rebuild-repo-package.yml@production
+    with:
+      branch: ${{ github.event.pull_request.base.ref }}
+      package_name: my-package
+    secrets:
+      REMOTE_OWNER: ${{ secrets.REMOTE_OWNER }}
+      REMOTE_REUSE_REPO: ${{ secrets.REMOTE_REUSE_REPO }}
+      GPG_KEY_ID: ${{ secrets.GPG_KEY_ID }}
+      PAT: ${{ secrets.PAT }}
+```
+
+`lts-name-check-reusable.yml` and `pr-mirror-repo-sync.yml` do not declare `APP_PRIVATE_KEY`, so their callers must use `secrets: inherit`, which works only within the same organization or enterprise:
+
+```yaml
+jobs:
+  lts-name-check:
+    uses: vyos/.github/.github/workflows/lts-name-check-reusable.yml@production
+    secrets: inherit
+```
+
 ## `get-token` action
 
 [`get-token`](.github/actions/get-token/action.yml) is a composite action that mints a GitHub App installation token. Use it as a step; the token is available to later steps in the same job.
@@ -75,3 +100,8 @@ These are not called with `uses:`.
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md). To test a workflow change before merging, call it from a consumer repository at your branch: `uses: vyos/.github/.github/workflows/<name>.yml@<branch>`.
+
+Two workflows need more than the branch reference:
+
+- `check-pr-merge-conflict.yml`: also set `action-ref: <branch>`. Otherwise it runs the `production` copy of `scripts/check-pr-conflicts.py`.
+- `pr-mirror-repo-sync.yml`: the repository named by `CONSUMERS_REPO` in the workflow must have a branch with the same name, and `mirror/consumers.yaml` on it must list the calling repository. A missing branch fails the run; an unlisted repository succeeds with the mirror skipped.
