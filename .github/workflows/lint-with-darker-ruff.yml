@@ -21,8 +21,11 @@ jobs:
           repository: ${{ github.event.pull_request.head.repo.full_name }}
 
       - name: Fetch base
+        env:
+          BASE_REPO: ${{ github.event.pull_request.base.repo.full_name }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
         run: |
-          git fetch https://github.com/${{ github.event.pull_request.base.repo.full_name }} ${{ github.event.pull_request.base.ref }}:refs/remotes/origin/base
+          git fetch "https://github.com/$BASE_REPO" "$BASE_REF:refs/remotes/origin/base"
 
       - name: Setup python
         uses: actions/setup-python@v6
